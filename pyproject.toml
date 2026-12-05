@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ares"
+version = "0.2.0"
+description = "Autonomous Risk & Enterprise Security — defensive, local-first, fail-closed security platform"
+authors = [{name = "Marcelo Sampaio"}]
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+ares = "ares.api.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ares*"]

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+ares-audit.jsonl
+*.db
+*.db-shm
+*.db-wal
+*.log
+.env
+.DS_Store
