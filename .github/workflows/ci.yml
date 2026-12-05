@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Scan examples
+        run: python -m ares scan examples/vulnerable.py || true
+      - name: Demo fail-closed flow
+        run: ARES_HMAC_KEY=ci-demo-key python -m ares demo
+      - name: CLI smoke test (ai, memory, plan, audit)
+        run: |
+          python -m ares ai "password = 'x'" | grep -i fallback
+          ARES_DB=/tmp/ci.db python -m ares memory put fact python "Python 3.12"
+          ARES_DB=/tmp/ci.db python -m ares memory get fact python
+          ARES_DB=/tmp/ci.db python -m ares plan "audit the code" --target app.py
+      - name: Web Console smoke test
+        run: |
+          ARES_DB=/tmp/ci-web.db python -m ares web --port 18080 &
+          WEB_PID=$!
+          trap "kill $WEB_PID" EXIT
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:18080/api/status && break || sleep 1
+          done
+          curl -sf http://127.0.0.1:18080/api/status
+          curl -sf -X POST http://127.0.0.1:18080/api/scan \
+            -H 'Content-Type: application/json' \
+            -d '{"code": "password = '\''secret123'\''"}' | grep SEC001
+      - name: Validate Docker files
+        run: |
+          docker compose config -q
+          docker build -t ares:ci .
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan the codebase with ARES itself
+        run: python -m ares scan ares/ || true
