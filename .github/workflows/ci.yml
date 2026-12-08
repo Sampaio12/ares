@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -14,8 +17,8 @@ jobs:
           python-version: "3.12"
       - name: Run tests
         run: python -m unittest discover -s tests -v
-      - name: Scan examples
-        run: python -m ares scan examples/vulnerable.py || true
+      - name: Scan intentionally vulnerable example (non-gating demonstration)
+        run: python -m ares scan examples/vulnerable.py
       - name: Demo fail-closed flow
         run: ARES_HMAC_KEY=ci-demo-key python -m ares demo
       - name: CLI smoke test (ai, memory, plan, audit)
@@ -45,5 +48,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Scan the codebase with ARES itself
-        run: python -m ares scan ares/ || true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Enforce ARES self-scan (fail on findings)
+        run: python -m ares scan ares/ --fail-on

@@ -74,8 +74,21 @@ class TestCliRegressions(unittest.TestCase):
             scan_text("url = 'http://127.0.0.1:11434/api/tags'"), [])
         self.assertEqual(
             scan_text("url = 'http://localhost:8080/status'"), [])
+        self.assertEqual(
+            scan_text("url = 'http://[::1]:8080/status'"), [])
+        self.assertEqual(
+            scan_text("url = 'http://127.0.0.2:8080/status'"), [])
         flagged = scan_text("url = 'http://example.com/api'")
         self.assertTrue(any(f["rule_id"] == "SEC014" for f in flagged))
+
+    def test_loopback_interpolated_url_can_be_suppressed(self):
+        from ares.scanner.scanner import scan_text
+        source = 'print(f"http://{host}:{port}/") # nosec SEC014'
+        self.assertEqual(scan_text(source), [])
+
+    def test_http_rule_definition_is_not_reported_as_a_url(self):
+        from ares.scanner.scanner import scan_text
+        self.assertEqual(scan_text('pattern = r"http://"'), [])
 
     def test_scan_missing_file_is_clean_error(self):
         import io
