@@ -310,6 +310,7 @@ def make_server(host: str = "127.0.0.1", port: int = 8080,
 
 def serve(host: str = "127.0.0.1", port: int = 8080) -> None:
     server = make_server(host, port)
+    # nosec SEC014: make_server rejects non-loopback hosts above.
     print(f"ARES Console on http://{host}:{port}/  (local only — press Ctrl+C to stop)",
           flush=True)
     try:
