@@ -33,7 +33,7 @@ RULES = [
 
 def _has_external_http_url(line: str) -> bool:
     """Return true only for explicit non-loopback HTTP URLs."""
-    for raw_url in re.findall(r"""(?i)http://[^\\s'"<>]+""", line):
+    for raw_url in re.findall(r"""(?i)http://[^\s'"<>]+""", line):
         try:
             parsed = urlsplit(raw_url.rstrip(".,);]"))
             host = parsed.hostname
