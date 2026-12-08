@@ -77,6 +77,15 @@ class TestCliRegressions(unittest.TestCase):
         flagged = scan_text("url = 'http://example.com/api'")
         self.assertTrue(any(f["rule_id"] == "SEC014" for f in flagged))
 
+    def test_loopback_interpolated_url_can_be_suppressed(self):
+        from ares.scanner.scanner import scan_text
+        source = 'print(f"http://{host}:{port}/") # nosec SEC014'
+        self.assertEqual(scan_text(source), [])
+
+    def test_http_rule_definition_is_not_reported_as_a_url(self):
+        from ares.scanner.scanner import scan_text
+        self.assertEqual(scan_text('pattern = r"http://"'), [])
+
     def test_scan_missing_file_is_clean_error(self):
         import io
         from contextlib import redirect_stdout, redirect_stderr
