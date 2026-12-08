@@ -74,6 +74,10 @@ class TestCliRegressions(unittest.TestCase):
             scan_text("url = 'http://127.0.0.1:11434/api/tags'"), [])
         self.assertEqual(
             scan_text("url = 'http://localhost:8080/status'"), [])
+        self.assertEqual(
+            scan_text("url = 'http://[::1]:8080/status'"), [])
+        self.assertEqual(
+            scan_text("url = 'http://127.0.0.2:8080/status'"), [])
         flagged = scan_text("url = 'http://example.com/api'")
         self.assertTrue(any(f["rule_id"] == "SEC014" for f in flagged))
 
