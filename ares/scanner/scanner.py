@@ -31,7 +31,7 @@ RULES = [
 
 def _has_external_http_url(line: str) -> bool:
     """Return true only for explicit non-loopback HTTP URLs."""
-    for raw_url in re.findall(r"""(?i)http://[^\s'"<>]+""", line):
+    for raw_url in re.findall(r"""(?i)http://[^\s'"<>]+""", line):  # nosec SEC014: scanner rule definition, not a runtime URL
         authority = raw_url.split("://", 1)[1].rstrip(".,);]")
         if authority.startswith("[") and "]" in authority:
             host = authority[1:authority.index("]")].lower()
