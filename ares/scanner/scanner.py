@@ -8,6 +8,7 @@ No code is executed during scanning.
 from __future__ import annotations
 
 import re
+from urllib.parse import urlsplit
 
 RULES = [
     ("SEC001", "critical", r"(?i)(password|secret|api[_-]?key|token)\s*=\s*['\"][^'\"]{4,}['\"]",
@@ -29,12 +30,23 @@ RULES = [
 ]
 
 
+def _has_external_http_url(line: str) -> bool:
+    """Return true only for explicit non-loopback HTTP URLs."""
+    for raw_url in re.findall(r"""(?i)http://[^\\s'"<>]+""", line):
+        url = urlsplit(raw_url.rstrip(".,);]"))
+        host = (url.hostname or "").lower()
+        if host and host not in {"localhost", "127.0.0.1", "::1"}:
+            return True
+    return False
+
+
 def scan_text(source: str, filename: str = "<input>") -> list[dict]:
     findings = []
     for lineno, line in enumerate(source.splitlines(), start=1):
         for rule_id, severity, pattern, message, fix in RULES:
-            if rule_id == "SEC014" and ("127.0.0.1" in line or "localhost" in line):
-                continue  # loopback URLs are local by design, not a risk
+            if rule_id == "SEC014":
+                if "# nosec SEC014" in line or not _has_external_http_url(line):
+                    continue
             if re.search(pattern, line):
                 findings.append({
                     "rule_id": rule_id, "severity": severity,
