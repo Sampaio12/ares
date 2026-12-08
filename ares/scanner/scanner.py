@@ -8,7 +8,6 @@ No code is executed during scanning.
 from __future__ import annotations
 
 import re
-from urllib.parse import urlsplit
 
 RULES = [
     ("SEC001", "critical", r"(?i)(password|secret|api[_-]?key|token)\s*=\s*['\"][^'\"]{4,}['\"]",
@@ -33,8 +32,11 @@ RULES = [
 def _has_external_http_url(line: str) -> bool:
     """Return true only for explicit non-loopback HTTP URLs."""
     for raw_url in re.findall(r"""(?i)http://[^\\s'"<>]+""", line):
-        url = urlsplit(raw_url.rstrip(".,);]"))
-        host = (url.hostname or "").lower()
+        authority = raw_url.split("://", 1)[1].rstrip(".,);]")
+        if authority.startswith("[") and "]" in authority:
+            host = authority[1:authority.index("]")].lower()
+        else:
+            host = authority.split(":", 1)[0].lower()
         if host and host not in {"localhost", "127.0.0.1", "::1"}:
             return True
     return False
